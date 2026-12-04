@@ -85,3 +85,7 @@ fail2ban_maxretry: 5
 # Set true only after restricting access to Portainer's 9443/tcp endpoint; the
 # first-install administrator setup on a fresh deployment is unauthenticated.
 portainer_deploy: false
+
+# Persist journald logs across reboots. Volatile journald destroyed the causal
+# window of the nat DOCKER-chain incident. Set false to leave it untouched.
+journald_manage: true

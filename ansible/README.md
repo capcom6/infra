@@ -23,6 +23,9 @@ repository:
   `sshd -t` and `sshd -T` and rolled back automatically if it does not take
   effect
 - installs `fail2ban` from EPEL with an `sshd` jail that bans through firewalld
+- writes `/etc/systemd/journald.conf.d/99-persistent.conf` so journald logs
+  survive reboots; a volatile journal lost the causal window of the nat DOCKER
+  chain incident
 - optionally deploys or updates the existing
   [compose.portainer.yml](../compose.portainer.yml) when `portainer_deploy` is
   true
@@ -327,6 +330,8 @@ ansible-playbook node-setup.yml --limit <first-manager> --tags portainer
 | `fail2ban_ignoreip`                     | localhost ranges        | Sources exempt from banning                                                                                                                   |
 | `portainer_deploy`                      | `false`                 | Deploy or update Portainer                                                                                                                    |
 | `portainer_stack_name`                  | `portainer`             | Docker stack name                                                                                                                             |
+| `journald_manage`                       | `true`                  | Write the persistent-journald drop-in; `false` leaves journald untouched                                                                      |
+| `journald_storage`                      | `persistent`            | `Storage=` value in `/etc/systemd/journald.conf.d/99-persistent.conf`                                                                         |
 
 `group_vars/all.yml.example` sets `docker_engine_remove_conflicts: true`, so
 copying the example enables removal of the listed conflicting packages on hosts
@@ -368,6 +373,27 @@ sudo fail2ban-client status sshd
 `fail2ban-client status sshd` shows the jail's current failures and banned
 addresses; if it reports that the jail does not exist, inspect
 `journalctl -u fail2ban` for backend or filter errors.
+
+Verify persistent journald on a provisioned node:
+
+```bash
+# The drop-in must contain the [Journal] section and Storage=persistent.
+sudo cat /etc/systemd/journald.conf.d/99-persistent.conf
+
+# Journal files must live on disk under /var/log/journal.
+sudo ls /var/log/journal
+sudo journalctl --disk-usage
+
+# A fresh entry must be written to the persistent journal.
+sudo journalctl --no-pager -n 1
+```
+
+After a reboot, confirm the journal from before the reboot is still readable:
+
+```bash
+sudo journalctl --list-boots
+sudo journalctl -b -1 -n 1 --no-pager
+```
 
 Cluster commands must run on a manager; they fail on workers:
 
