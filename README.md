@@ -121,6 +121,8 @@ docker stack deploy -c compose.portainer.yml portainer
 
 The stack names (`infra`, `monitoring`, `portainer`) are examples and can be renamed; the network names, secret names, and config names are fixed by the compose files.
 
+`docker stack deploy` does not load `.env` — variable substitution uses only the shell environment of the deploying shell. Export the required variables (those without a compose default) first: `ROOT_DOMAIN`, `DASHBOARD_AUTH`, `PROMETHEUS__IP_ALLOWLIST`, and `ALERTMANAGER__IP_ALLOWLIST` for the stacks above; `ALICE__SHARED_SECRET` and `ALICE__LLM__API_KEY` for [compose.app.yml](compose.app.yml). Export htpasswd values single-quoted with a single `$` — `export DASHBOARD_AUTH='admin:$apr1$hashed$password'` — because the `$$` form in `.env.example` is for Compose file interpolation, not the shell. See [.env.example](.env.example) for the full variable reference.
+
 ## Usage
 
 ### Service endpoints
