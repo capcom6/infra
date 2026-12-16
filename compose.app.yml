@@ -23,7 +23,7 @@ services:
         - "traefik.http.services.whoami.loadbalancer.server.port=80"
 
   alice:
-    image: ghcr.io/capcom6/alice-companion:pr-1
+    image: ghcr.io/capcom6/alice-companion:latest
     environment:
       - "TZ=${TIMEZONE:-UTC}"
       - "HTTP__ADDRESS=0.0.0.0:3000"
@@ -32,6 +32,11 @@ services:
       - "DATABASE__URL=sqlite://data/alice-companion.db"
       - "CACHE__URL=memory://"
       - "ALICE__SHARED_SECRET=${ALICE__SHARED_SECRET}"
+      - "CHAT__NAME=Кирилл"
+      - "LLM__API_KEY=${ALICE__LLM__API_KEY}"
+      - "LLM__BASE_URL=https://routerai.ru/api/v1"
+      - "LLM__MAX_TOKENS=${ALICE__LLM__MAX_TOKENS:-320}"
+      - "LLM__MODEL=${ALICE__LLM__MODEL:-~deepseek/deepseek-v4-flash-latest}"
     volumes:
       - alice-companion-data:/data
     networks:
